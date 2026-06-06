@@ -93,12 +93,18 @@ dev account, Node 20+, a Spotify app, and a Supabase project.
    user, and register the redirect URI `cadencetunes://spotify-auth-callback`
    (scheme must match `EXPO_PUBLIC_SPOTIFY_REDIRECT_SCHEME` / `scheme` in
    `app.config.ts`). Scope used: `user-read-recently-played`.
-4. **Supabase**: apply the migration and enable **Anonymous sign-ins**
-   (Authentication → Providers — Phase 0 uses anonymous auth for a stable
-   `auth.uid()` under RLS).
-   ```bash
-   supabase db push   # or run supabase/migrations/0001_phase0_schema.sql in the SQL editor
-   ```
+4. **Supabase**: the project is **already provisioned** (org `PittsDev`, project
+   ref `wqyqpapecypaabozhkyn`, region us-east-2) and the migration has been
+   applied — the four tables exist with RLS on. You only need to:
+   - put the project URL + anon key in `.env` (URL is
+     `https://wqyqpapecypaabozhkyn.supabase.co`);
+   - **enable Anonymous sign-ins** (Authentication → Providers — Phase 0 uses
+     anonymous auth for a stable `auth.uid()` under RLS).
+
+   To recreate from scratch elsewhere, apply `supabase/migrations/0001_phase0_schema.sql`
+   (`supabase db push` or the SQL editor). DB types in `src/supabase/types.ts` are
+   generated from the live schema — regenerate with
+   `supabase gen types typescript --project-id <ref>` after any schema change.
 5. **Build the dev client and run on device** (Expo Go won't work — native module):
    ```bash
    npx expo run:ios --device

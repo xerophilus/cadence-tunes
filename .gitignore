@@ -1,0 +1,23 @@
+# dependencies
+node_modules/
+
+# Expo
+.expo/
+dist/
+web-build/
+expo-env.d.ts.bak
+
+# Native
+ios/
+android/
+
+# env / secrets
+.env
+.env.local
+.env*.local
+
+# misc
+*.log
+.DS_Store
+npm-debug.*
+coverage/

@@ -6,6 +6,7 @@ const track: SpotifyTrack = {
   name: 'Song',
   artist: 'Artist',
   durationMs: 180_000,
+  isrc: null,
 };
 
 describe('NullTempoProvider', () => {

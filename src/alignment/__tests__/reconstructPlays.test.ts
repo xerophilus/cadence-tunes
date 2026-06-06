@@ -9,7 +9,7 @@ function item(
   playedAt: string,
 ): RecentlyPlayedItem {
   return {
-    track: { id, name: `name-${id}`, artist: `artist-${id}`, durationMs },
+    track: { id, name: `name-${id}`, artist: `artist-${id}`, durationMs, isrc: null },
     playedAt,
   };
 }

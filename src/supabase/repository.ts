@@ -103,6 +103,7 @@ export async function persistWorkout(
       p_track_id: segment.track.id,
       p_track_name: segment.track.name,
       p_artist: segment.track.artist,
+      p_isrc: segment.track.isrc,
       p_tempo_bpm: features.tempoBpm,
       p_energy: features.energy,
       p_valence: features.valence,

@@ -12,6 +12,7 @@ interface RawRecentlyPlayed {
       name: string;
       duration_ms: number;
       artists: Array<{ name: string }>;
+      external_ids?: { isrc?: string };
     };
   }>;
 }
@@ -60,6 +61,7 @@ export async function getRecentlyPlayed(
       name: i.track.name,
       artist: i.track.artists.map((a) => a.name).join(', '),
       durationMs: i.track.duration_ms,
+      isrc: i.track.external_ids?.isrc ?? null,
     },
   }));
 }

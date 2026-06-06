@@ -11,6 +11,7 @@ import {
 import { ensureSession } from '../supabase/session';
 import { listWorkouts, type WorkoutListItem } from '../supabase/repository';
 import { syncWorkout } from '../sync/syncWorkout';
+import { runTempoBackfill } from '../tempo/runBackfill';
 
 interface SyncSummary {
   newWorkouts: number;
@@ -26,7 +27,9 @@ interface AppState {
 
   workouts: WorkoutListItem[];
   syncing: boolean;
+  backfilling: boolean;
   lastSync: SyncSummary | null;
+  lastBackfill: string | null;
   error: string | null;
 
   init: () => Promise<void>;
@@ -34,6 +37,7 @@ interface AppState {
   disconnectSpotify: () => Promise<void>;
   grantHealthKit: () => Promise<void>;
   sync: () => Promise<void>;
+  backfillTempo: () => Promise<void>;
   refreshWorkouts: () => Promise<void>;
 }
 
@@ -43,6 +47,8 @@ export const useAppStore = create<AppState>((set, get) => ({
   healthkitGranted: false,
   workouts: [],
   syncing: false,
+  backfilling: false,
+  lastBackfill: null,
   lastSync: null,
   error: null,
 
@@ -106,6 +112,20 @@ export const useAppStore = create<AppState>((set, get) => ({
       set({ error: messageOf(e) });
     } finally {
       set({ syncing: false });
+    }
+  },
+
+  backfillTempo: async () => {
+    set({ backfilling: true, error: null });
+    try {
+      const summary = await runTempoBackfill();
+      set({
+        lastBackfill: `Tempo backfill: ${summary.filled} filled, ${summary.missed} missed of ${summary.processed}`,
+      });
+    } catch (e) {
+      set({ error: messageOf(e) });
+    } finally {
+      set({ backfilling: false });
     }
   },
 

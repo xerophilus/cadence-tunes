@@ -123,6 +123,7 @@ export type Database = {
           danceability: number | null
           energy: number | null
           exposure_count: number
+          isrc: string | null
           spotify_track_id: string
           tempo_bpm: number | null
           track_name: string | null
@@ -134,6 +135,7 @@ export type Database = {
           danceability?: number | null
           energy?: number | null
           exposure_count?: number
+          isrc?: string | null
           spotify_track_id: string
           tempo_bpm?: number | null
           track_name?: string | null
@@ -145,6 +147,7 @@ export type Database = {
           danceability?: number | null
           energy?: number | null
           exposure_count?: number
+          isrc?: string | null
           spotify_track_id?: string
           tempo_bpm?: number | null
           track_name?: string | null
@@ -200,6 +203,7 @@ export type Database = {
           p_artist: string | null
           p_danceability: number | null
           p_energy: number | null
+          p_isrc: string | null
           p_tempo_bpm: number | null
           p_track_id: string
           p_track_name: string | null

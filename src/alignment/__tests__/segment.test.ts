@@ -19,7 +19,7 @@ function play(
   playedFull = true,
 ): ReconstructedPlay {
   return {
-    track: { id, name: `name-${id}`, artist: `artist-${id}`, durationMs: 0 },
+    track: { id, name: `name-${id}`, artist: `artist-${id}`, durationMs: 0, isrc: null },
     start: D(start),
     end: D(end),
     actualPlayMs: D(end).getTime() - D(start).getTime(),

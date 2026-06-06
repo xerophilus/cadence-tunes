@@ -16,12 +16,15 @@ export default function HomeScreen() {
   const {
     spotifyConnected,
     syncing,
+    backfilling,
     workouts,
     lastSync,
+    lastBackfill,
     error,
     connectSpotify,
     grantHealthKit,
     sync,
+    backfillTempo,
     refreshWorkouts,
   } = useAppStore();
 
@@ -59,9 +62,22 @@ export default function HomeScreen() {
             <Text style={styles.buttonText}>Sync workouts</Text>
           )}
         </Pressable>
+
+        <Pressable
+          style={[styles.button, backfilling && styles.buttonDisabled]}
+          onPress={backfillTempo}
+          disabled={backfilling}
+        >
+          {backfilling ? (
+            <ActivityIndicator color="#fff" />
+          ) : (
+            <Text style={styles.buttonText}>Backfill tempo</Text>
+          )}
+        </Pressable>
       </View>
 
       {lastSyncText ? <Text style={styles.note}>{lastSyncText}</Text> : null}
+      {lastBackfill ? <Text style={styles.note}>{lastBackfill}</Text> : null}
       {error ? <Text style={styles.error}>{error}</Text> : null}
 
       <FlatList

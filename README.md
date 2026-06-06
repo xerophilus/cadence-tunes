@@ -18,10 +18,8 @@ work with later.
    `valence`, `danceability` **cannot be sourced from Spotify**.
    - **What we did:** kept those columns (Phase 2 needs them), made the
      audio-features call swallow 403 and return nulls, and put tempo behind a
-     pluggable `TempoProvider` (`src/tempo/`). Phase 0 ships `NullTempoProvider`;
-     exposures still get banked and tempo can be backfilled later (licensed BPM
-     dataset, on-device estimation, or manual catalog) without a migration.
-   - **Decision needed from you:** which tempo source to wire in for Phase 1+.
+     pluggable `TempoProvider` (`src/tempo/`). Exposures get banked immediately;
+     tempo/features are filled by an async **backfill** (see below).
    - Sources: [Spotify blog](https://developer.spotify.com/blog/2024-11-27-changes-to-the-web-api),
      [TechCrunch](https://techcrunch.com/2024/11/27/spotify-cuts-developer-access-to-several-of-its-recommendation-features/).
 
@@ -76,6 +74,32 @@ Each segment stores `segment_start`, `segment_end`,
 `workout_elapsed_sec_at_start` (position-in-workout, for fatigue control later),
 and granular ~1Hz samples — **not** pre-aggregated, because Phase 2's residual
 model needs the time dimension.
+
+### Tempo / audio-features backfill
+
+Since Spotify can't supply features, they're filled asynchronously (never inline
+during sync — keeps sync fast and respects rate limits) by a pluggable provider
+stack in `src/tempo/`:
+
+- **ReccoBeats** (`ReccoBeatsTempoProvider`) — closest drop-in for the dead
+  Spotify endpoint; looks up by the **Spotify track ID** we already store and
+  returns tempo + energy + valence + danceability (fills all four columns).
+- **Deezer** (`DeezerTempoProvider`) — mature, accurate BPM, matched by **ISRC**
+  (captured from Spotify `external_ids.isrc`). Tempo only, used as a cross-check.
+- **`CompositeTempoProvider`** runs both and merges: first non-null per field, and
+  for tempo a `reconcileTempo` that prefers the independent Deezer value on a ~2×
+  disagreement (the classic half/double-BPM **octave error**).
+
+`backfillTrackFeatures` walks the `tracks` catalog where `tempo_bpm is null`,
+most-played first (`exposure_count desc`), fills them, and back-fills tempo onto
+already-stored `song_segments`. Run it from the **“Backfill tempo”** button in the
+app (dev action), or lift `runTempoBackfill` into a Supabase edge function with a
+service-role client. All provider matching/merge logic is unit-tested
+(`src/tempo/__tests__/`); the live API calls are verified on device.
+
+> The ReccoBeats response envelope isn't fully pinned from its docs, so its
+> extractors are defensive — confirm the JSON shape on first run and tighten if
+> needed (parsing is isolated in `reccobeats.ts` + tested).
 
 ## Setup
 

@@ -10,6 +10,12 @@ export interface SpotifyTrack {
   /** Primary artist name (Spotify returns an array; we join/first it on ingest). */
   artist: string;
   durationMs: number;
+  /**
+   * ISRC (International Standard Recording Code) from `external_ids.isrc`, when
+   * present. This is the gold-standard cross-service key — used to look the track
+   * up on Deezer (and others) for tempo backfill. Null when Spotify omits it.
+   */
+  isrc: string | null;
 }
 
 export interface RecentlyPlayedItem {
